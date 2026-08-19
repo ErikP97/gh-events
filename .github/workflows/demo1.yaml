@@ -1,33 +1,41 @@
+# GitHub Actions workflow demonstrating multiple event triggers with filtering
+# Demonstrates: PR and push event triggers, branch filtering, path filters, and workflow_dispatch
 name: Events Demo 1
-on: 
+on:
   pull_request:
-    types: 
+    # Triggers only when a PR is opened (not updated or closed)
+    types:
       - opened
+    # Only for PRs targeting these branches
     branches:
       - master
-      - 'dev-*'
-      - 'feat/**'
-  workflow_dispatch:
+      - 'dev-*'        # Matches: dev-*, dev-anything
+      - 'feat/**'      # Matches: feat/anything, feat/nested/anything
+  workflow_dispatch:  # Allows manual trigger from GitHub UI
   push:
+    # Only triggers when pushing to these branches
     branches:
       - master
       - 'dev-*'
       - 'feat/**'
+    # Skip workflow when only these files changed
     paths-ignore:
       - '.github/workflows/*'
 jobs:
+  # Single job that handles deployment workflow
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Output event data
+        # Displays the complete trigger event payload for debugging
         run: echo "${{ toJSON(github.event) }}"
       - name: Get code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v3  # Checks out the repository code
       - name: Install dependencies
-        run: npm ci
+        run: npm ci  # Clean install of npm dependencies (preferred in CI)
       - name: Test code
-        run: npm run test
+        run: npm run test  # Runs test suite
       - name: Build code
-        run: npm run build
+        run: npm run build  # Builds the project for production
       - name: Deploy project
-        run: echo "Deploying..."
+        run: echo "Deploying..."  # Simulated deployment step
